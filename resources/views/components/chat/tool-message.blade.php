@@ -1,11 +1,11 @@
 @props([
-    /** @var \Mateffy\Magic\Tools\InvokableFunction $tool */
+    /** @var \Mateffy\Magic\Tools\InvokableTool $tool */
     'tool',
 
-    /** @var \Mateffy\Magic\Models\Message\FunctionInvocationMessage $message */
+    /** @var \Mateffy\Magic\Chat\Messages\ToolCallMessage $message */
     'invocation',
 
-    /** @var \Mateffy\Magic\Models\Message\FunctionOutputMessage|null $output */
+    /** @var \Mateffy\Magic\Chat\Messages\ToolResultMessage|null $output */
     'output' => null,
 
     'streaming' => false,

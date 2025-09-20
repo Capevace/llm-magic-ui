@@ -19,6 +19,8 @@ class FakeLivewire extends Component implements HasTable, HasForms
     #[Locked]
     public string $resource;
 
+	public array $data = [];
+
     public static function table(Table $table): Table
     {
         $resource = $table->getLivewire()->resource;
@@ -29,6 +31,8 @@ class FakeLivewire extends Component implements HasTable, HasForms
 	
 	public function form(Form $form): Form
 	{
-		return $this->resource::form($form);
+		return $this->resource::form($form)
+			->statePath('data')
+			->livewire($this);
 	}
 }

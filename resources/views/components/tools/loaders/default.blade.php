@@ -1,11 +1,11 @@
 @props([
-    /** @var InvokableFunction $tool */
+    /** @var InvokableTool $tool */
     'tool',
 
-    /** @var \Mateffy\Magic\Models\Message\FunctionInvocationMessage $invocation */
+    /** @var \Mateffy\Magic\Chat\Messages\ToolCallMessage $invocation */
     'invocation',
 
-    /** @var ?\Mateffy\Magic\Models\Message\FunctionOutputMessage $output */
+    /** @var ?\Mateffy\Magic\Chat\Messages\ToolResultMessage $output */
     'output' => null,
 
     'content',
@@ -24,7 +24,23 @@
 ])
 
 <div class="flex items-center justify-start w-full gap-5 py-2 mb-5">
-	<x-dynamic-component
+	@if (\Illuminate\Support\Str::startsWith($output ? $doneIcon : $loadingIcon, ['heroicon-', 'bi-', 'fas-']))
+		<x-icon
+			:name="$output ? $doneIcon : $loadingIcon"
+			@class([
+				'w-8 h-8',
+				match ($output ? $doneIconColor : $loadingIconColor) {
+					'primary' => 'text-primary-600',
+					'warning' => 'text-warning-600',
+					'success' => 'text-success-600',
+					'danger' => 'text-danger-600',
+					'info' => 'text-info-600',
+					default => 'text-gray-600',
+				}
+			])
+		/>
+	@else
+		<x-dynamic-component
 			:component="$output ? $doneIcon : $loadingIcon"
 			@class([
 				'w-8 h-8',
@@ -37,7 +53,8 @@
 					default => 'text-gray-600',
 				}
 			])
-	/>
+		></x-dynamic-component>
+	@endif
 
 	<div class="font-semibold text-gray-300">{{ $content }}</div>
 </div>

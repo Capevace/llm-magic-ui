@@ -4,9 +4,9 @@ namespace Mateffy\Magic\Chat\Widgets\Basic;
 
 use Closure;
 use Illuminate\Support\Js;
-use Mateffy\Magic\Tools\InvokableFunction;
-use Mateffy\Magic\Models\Message\FunctionInvocationMessage;
-use Mateffy\Magic\Models\Message\FunctionOutputMessage;
+use Mateffy\Magic\Tools\InvokableTool;
+use Mateffy\Magic\Chat\Messages\ToolCallMessage;
+use Mateffy\Magic\Chat\Messages\ToolResultMessage;
 use Throwable;
 
 abstract class ToolWidget
@@ -14,7 +14,7 @@ abstract class ToolWidget
     /**
      * @throws Throwable
      */
-    abstract public function render(InvokableFunction $tool, FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output = null): string;
+    abstract public function render(InvokableTool $tool, ToolCallMessage $invocation, ?ToolResultMessage $output = null): string;
 
     public function interrupts(): bool
     {

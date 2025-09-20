@@ -3,7 +3,7 @@
     'chat' => $this instanceof \Mateffy\Magic\Chat\HasChat
         ? get_class($this)
         : null,
-    'renderMessage' => fn (\Mateffy\Magic\Models\Message\Message $message) => $this->renderMessage($message)
+    'renderMessage' => fn (\Mateffy\Magic\Chat\Messages\Message $message) => $this->renderMessage($message)
 ])
 
 <div
@@ -23,21 +23,21 @@
 	</style>
 	@foreach ($messages as $message)
 		<div
-				@class([
-					'flex',
-					'justify-start' => $message->role === \Mateffy\Magic\Prompt\Role::Assistant,
-					'justify-end' => $message->role === \Mateffy\Magic\Prompt\Role::User,
-				])
-				data-magic-id="{{ md5($message->text()) }}"
-				wire:key="{{ md5($message->text()) }}"
+			@class([
+				'flex',
+				'justify-start' => $message->role === \Mateffy\Magic\Chat\Prompt\Role::Assistant,
+				'justify-end' => $message->role === \Mateffy\Magic\Chat\Prompt\Role::User,
+			])
+			data-magic-id="{{ md5($message->text()) }}"
+			wire:key="{{ md5($message->text()) }}"
 		>
 			{!! $renderMessage($message) !!}
 		</div>
 	@endforeach
 
 	<livewire:llm-magic.streamable-message
-			:conversation-id="$this->conversationId"
-			:chat="$chat"
-			key="streamable-message-{{ $this->conversationId }}"
+		:conversation-id="$this->conversationId"
+		:chat="$chat"
+		key="streamable-message-{{ $this->conversationId }}"
 	/>
 </div>

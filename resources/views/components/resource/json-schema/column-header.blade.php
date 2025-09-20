@@ -1,6 +1,7 @@
 @props([
     'color' => 'gray',
     'label' => 'Daten',
+	'property',
     'name',
     'statePath',
     'schema' => [
@@ -11,24 +12,32 @@
 ])
 <div
     type="button"
-    class="cursor-pointer flex items-center gap-2 justify-between"
+    @class([
+        'cursor-pointer flex items-center gap-2 justify-between',
+    ])
+
     @click="
-        if (sort === '{{ $label }}' && sortDirection === 'asc') {
+        if (sort === '{{ $property }}' && sortDirection === 'asc') {
             sortDirection = 'desc';
-        } else if (sort === '{{ $label }}' && sortDirection === 'desc') {
+        } else if (sort === '{{ $property }}' && sortDirection === 'desc') {
             sort = null;
             sortDirection = 'asc';
-        } else if (sort !== '{{ $label }}') {
-            sort = '{{ $label }}';
+        } else if (sort !== '{{ $property }}') {
+            sort = '{{ $property }}';
             sortDirection = 'asc';
         }
     "
 >
-    <x-filament-forms::field-wrapper.label :$required>
-        {{ \Illuminate\Support\Str::title($label) }}
-    </x-filament-forms::field-wrapper.label>
+    <label class="inline-flex items-center gap-x-3">
+        <span class="text-xs font-medium leading-6 text-gray-950 dark:text-white">
+            {{ $label }}
+            @if ($required)
+                <sup class="text-danger-600 dark:text-danger-400 font-bold">*</sup>
+            @endif
+        </span>
+    </label>
 
-    <nav x-show="sort === '{{ $label }}'" class="flex-shrink-0 flex items-center gap-2">
+    <nav x-show="sort === '{{ $property }}'" class="flex-shrink-0 flex items-center gap-2">
         <x-filament::icon-button
             icon="heroicon-o-bars-arrow-down"
             color="danger"

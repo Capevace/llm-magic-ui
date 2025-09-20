@@ -33,11 +33,11 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Mateffy\Magic\Chat\Livewire\FakeLivewire;
-use Mateffy\Magic\Tools\InvokableFunction;
+use Mateffy\Magic\Tools\InvokableTool;
 use Mateffy\Magic\Tools\MagicTool;
 use Mateffy\Magic\Models\Message\FunctionCall;
-use Mateffy\Magic\Models\Message\FunctionInvocationMessage;
-use Mateffy\Magic\Models\Message\FunctionOutputMessage;
+use Mateffy\Magic\Chat\Messages\ToolCallMessage;
+use Mateffy\Magic\Chat\Messages\ToolResultMessage;
 
 class FilamentToolWidget
 {
@@ -100,21 +100,10 @@ class FilamentToolWidget
 
 	protected function getInitialDataSchema(): array
 	{
-		$component = Livewire::new(FakeLivewire::class);
-        $component->resource = $this->resource;
-
-        $form = Form::make($component);
-        $form = $component->form($form);
-		/** @var \Filament\Forms\Form $form **/
-
-		[$schema, $required] = $this->schemafy($form->getComponents());
-
-		return [
-			'type' => 'object',
-			'properties' => $schema,
-//			'required' => $required
-		];
+		return static::getDataSchemaFromResourceForm($this->resource);
 	}
+
+
 
 	protected function schemafy(array $components): array
 	{
@@ -197,7 +186,7 @@ class FilamentToolWidget
                         ->get()
                         ->load(['buildings', 'saved_locations', 'buildings.rentables', 'buildings.features', 'buildings.floorplans.areas.features']);
 
-                    return FunctionOutputMessage::output(
+                    return ToolResultMessage::output(
                         call: $call,
                         output: [
                             'status' => 'Successfully executed! These records are now visible to the user in table.',
@@ -239,7 +228,7 @@ class FilamentToolWidget
                         ...$filters,
                     ],
                 ],
-                callback: fn (FunctionCall $call) => FunctionOutputMessage::output(
+                callback: fn (FunctionCall $call) => ToolResultMessage::output(
                     call: $call,
                     output: [
                         ...$call->arguments,
@@ -256,7 +245,7 @@ class FilamentToolWidget
                         'initial_data' => $initialDataSchema
                     ],
                 ],
-                callback: fn (FunctionCall $call) => FunctionOutputMessage::output(
+                callback: fn (FunctionCall $call) => ToolResultMessage::output(
                     call: $call,
                     output: 'Successfully executed! The user now sees a form to create a new model'
                 )
@@ -273,7 +262,7 @@ class FilamentToolWidget
                         ]
                     ],
                 ],
-                callback: fn (FunctionCall $call) => FunctionOutputMessage::output(
+                callback: fn (FunctionCall $call) => ToolResultMessage::output(
                     call: $call,
                     output: 'Successfully executed! The user now sees the model data'
                 )
@@ -287,7 +276,7 @@ class FilamentToolWidget
             ->afterLast('\\');
 
         return [
-            "find{$name}" => ToolWidget::closure(function (InvokableFunction $tool, FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output) {
+            "find{$name}" => ToolWidget::closure(function (InvokableTool $tool, ToolCallMessage $invocation, ?ToolResultMessage $output) {
 				if ($output === null) {
 					return ToolWidget::loading()->render($tool, $invocation, $output);
 				}
@@ -304,7 +293,7 @@ class FilamentToolWidget
 
             "list{$name}" => ToolWidget::livewire(
                 fn () => $this->list,
-                fn (FunctionInvocationMessage $invocation) => [
+                fn (ToolCallMessage $invocation) => [
                     'success' => true,
                     'tableSearch' => Arr::get($invocation->data() ?? [], 'search'),
                     'limit' => Arr::get($invocation->data() ?? [], 'limit'),
@@ -326,14 +315,14 @@ class FilamentToolWidget
             ),
 			"create{$name}" => ToolWidget::livewire(
                 fn () => $this->create,
-                fn (FunctionInvocationMessage $invocation) => [
+                fn (ToolCallMessage $invocation) => [
                     'success' => true,
                     'data' => Arr::get($invocation->data() ?? [], 'initial_data'),
                 ]
             ),
             "view{$name}" => ToolWidget::livewire(
                 fn () => $this->view,
-                fn (FunctionInvocationMessage $invocation) => [
+                fn (ToolCallMessage $invocation) => [
                     'success' => true,
                     'record' => Arr::get($invocation->data() ?? [], 'id'),
                 ]

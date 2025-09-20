@@ -4,22 +4,22 @@ namespace Mateffy\Magic\Chat\Widgets\Basic;
 
 use Closure;
 use Mateffy\Magic\Chat\Widgets\Basic\ToolWidget;
-use Mateffy\Magic\Tools\InvokableFunction;
-use Mateffy\Magic\Models\Message\FunctionInvocationMessage;
-use Mateffy\Magic\Models\Message\FunctionOutputMessage;
+use Mateffy\Magic\Tools\InvokableTool;
+use Mateffy\Magic\Chat\Messages\ToolCallMessage;
+use Mateffy\Magic\Chat\Messages\ToolResultMessage;
 use Throwable;
 
 class ClosureToolWidget extends ToolWidget
 {
     public function __construct(
-        /** @var Closure(InvokableFunction, FunctionInvocationMessage, ?FunctionOutputMessage): string $render */
+        /** @var Closure(InvokableTool, ToolCallMessage, ?ToolResultMessage): string $render */
         public Closure $render,
     ) {}
 
     /**
      * @throws Throwable
      */
-    public function render(InvokableFunction $tool, FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output = null): string
+    public function render(InvokableTool $tool, ToolCallMessage $invocation, ?ToolResultMessage $output = null): string
     {
         $rendered_output = app()->call($this->render, ['tool' => $tool, 'invocation' => $invocation, 'output' => $output]) ?? '';
 
@@ -31,7 +31,7 @@ class ClosureToolWidget extends ToolWidget
     }
 
     /**
-     * @param Closure(InvokableFunction, FunctionInvocationMessage, ?FunctionOutputMessage): string $render
+     * @param Closure(InvokableTool, ToolCallMessage, ?ToolResultMessage): string $render
      */
     public static function make(Closure $render): ClosureToolWidget
     {

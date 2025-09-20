@@ -28,19 +28,22 @@
             return Math.abs(hash); // Return positive hash for convenience
         },
         {{ $name }}_sorted() {
+            const data = Object.values(this.{{ $statePath }} ?? {});
+
             if (!this.sort) {
-                return Object.values(this.{{ $statePath }})
+                return Object.values(data)
                     .map((value, index) => ({ {{ $name }}: value, {{ $name }}_index: index }));
             }
 
-            return Object.values(this.{{ $statePath }})
+            return Object.values(data)
                 .map((value, index) => ({ {{ $name }}: value, {{ $name }}_index: index }))
                 .sort((a, b) => {
-                    if (sortDirection === 'asc') {
+                    if (this.sortDirection === 'asc') {
                         return a.{{ $name }}[this.sort] < b.{{ $name }}[this.sort] ? 1 : -1;
                     }
                     return a.{{ $name }}[this.sort] > b.{{ $name }}[this.sort] ? 1 : -1;
-                });
+                })
+                .filter((value) => value.{{ $name }}[this.sort] !== null);
         }
     }"
 >

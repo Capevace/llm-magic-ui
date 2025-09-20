@@ -5,9 +5,9 @@ namespace Mateffy\Magic\Chat\Widgets\Basic;
 use Closure;
 use Illuminate\View\View;
 use Mateffy\Magic\Chat\Widgets\Basic\ViewToolWidget;
-use Mateffy\Magic\Tools\InvokableFunction;
-use Mateffy\Magic\Models\Message\FunctionInvocationMessage;
-use Mateffy\Magic\Models\Message\FunctionOutputMessage;
+use Mateffy\Magic\Tools\InvokableTool;
+use Mateffy\Magic\Chat\Messages\ToolCallMessage;
+use Mateffy\Magic\Chat\Messages\ToolResultMessage;
 
 class ErrorToolWidget extends ViewToolWidget
 {
@@ -21,7 +21,7 @@ class ErrorToolWidget extends ViewToolWidget
         parent::__construct($this->view, $with);
     }
 
-    protected function prepare(InvokableFunction $tool, FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output): View
+    protected function prepare(InvokableTool $tool, ToolCallMessage $invocation, ?ToolResultMessage $output): View
     {
         return parent::prepare($tool, $invocation, $output)
             ->with('error', $this->error)

@@ -3,10 +3,10 @@
 use Illuminate\Support\Facades\Route;
 use Mateffy\Magic\Chat\HasChat;
 use Mateffy\Magic\Chat\Livewire\StreamableMessage;
+use Mateffy\Magic\Chat\Messages\Message;
 use Mateffy\Magic\Tools\MagicTool;
-use Mateffy\Magic\Models\Message\FunctionInvocationMessage;
-use Mateffy\Magic\Models\Message\FunctionOutputMessage;
-use Mateffy\Magic\Models\Message\Message;
+use Mateffy\Magic\Chat\Messages\ToolCallMessage;
+use Mateffy\Magic\Chat\Messages\ToolResultMessage;
 
 Route::get('/poll/{chat}/{conversationId}', function (string $chat, string $conversationId) {
     if (!class_exists($chat) || !class_implements($chat, HasChat::class)) {
@@ -17,16 +17,12 @@ Route::get('/poll/{chat}/{conversationId}', function (string $chat, string $conv
 
     $messages = StreamableMessage::getStreamedMessages($conversationId);
 
-    \Illuminate\Support\Facades\Log::info($conversationId, [
-        'messages' => $messages->all(),
-    ]);
-
     return response()->json([
         'messages' => $messages
             ->map(function (Message $message) use ($chat, $messages) {
                 $result = $chat::renderChatMessage(message:$message);
 
-                if ($result instanceof \Mateffy\Magic\Chat\Widgets\Basic\ToolWidget && $message instanceof FunctionInvocationMessage) {
+                if ($result instanceof \Mateffy\Magic\Chat\Widgets\Basic\ToolWidget && $message instanceof ToolCallMessage) {
                     return $result->render(
                         tool: new MagicTool(
                             name: $message->call->name,
@@ -34,7 +30,7 @@ Route::get('/poll/{chat}/{conversationId}', function (string $chat, string $conv
                             callback: fn () => null, // Never called, as we're only rendering here
                         ),
                         invocation: $message,
-                        output: $messages->firstFunctionOutput(fn (FunctionOutputMessage $output) => $message->call->id && $output->call->id === $message->call->id),
+                        output: $messages->firstFunctionOutput(fn (ToolResultMessage $output) => $message->call->id && $output->call->id === $message->call->id),
                     );
                 } else if ($result instanceof \Mateffy\Magic\Chat\Widgets\Basic\ToolWidget) {
                     report(new \Exception('ToolWidget without invocation: ' . json_encode(['message' => $message, 'result' => $result])));

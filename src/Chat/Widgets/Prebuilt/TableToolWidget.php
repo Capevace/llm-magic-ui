@@ -5,9 +5,9 @@ namespace Mateffy\Magic\Chat\Widgets\Prebuilt;
 use Closure;
 use Illuminate\View\View;
 use Mateffy\Magic\Chat\Widgets\Basic\ViewToolWidget;
-use Mateffy\Magic\Tools\InvokableFunction;
-use Mateffy\Magic\Models\Message\FunctionInvocationMessage;
-use Mateffy\Magic\Models\Message\FunctionOutputMessage;
+use Mateffy\Magic\Tools\InvokableTool;
+use Mateffy\Magic\Chat\Messages\ToolCallMessage;
+use Mateffy\Magic\Chat\Messages\ToolResultMessage;
 
 class TableToolWidget extends ViewToolWidget
 {
@@ -31,18 +31,18 @@ class TableToolWidget extends ViewToolWidget
         ?Closure $rows = null,
     )
     {
-        $this->label = $label ?? fn (FunctionInvocationMessage $invocation) => $invocation->call?->arguments['label'] ?? __('Table');
-        $this->description = $description ?? fn (FunctionInvocationMessage $invocation) => $invocation->call?->arguments['description'] ?? null;
-        $this->icon = $icon ?? fn (FunctionInvocationMessage $invocation) => $invocation->call?->arguments['icon'] ?? null;
-        $this->chevronIcon = $chevronIcon ?? fn (FunctionInvocationMessage $invocation) => $invocation->call?->arguments['chevronIcon'] ?? 'heroicon-o-chevron-down';
-        $this->color = $color ?? fn (FunctionInvocationMessage $invocation) => $invocation->call?->arguments['color'] ?? 'gray';
-        $this->columns = $columns ?? fn (FunctionInvocationMessage $invocation) => $invocation->call?->arguments['columns'] ?? [];
-        $this->rows = $rows ?? fn (FunctionInvocationMessage $invocation) => $invocation->call?->arguments['rows'] ?? [];
+        $this->label = $label ?? fn (ToolCallMessage $invocation) => $invocation->call?->arguments['label'] ?? __('Table');
+        $this->description = $description ?? fn (ToolCallMessage $invocation) => $invocation->call?->arguments['description'] ?? null;
+        $this->icon = $icon ?? fn (ToolCallMessage $invocation) => $invocation->call?->arguments['icon'] ?? null;
+        $this->chevronIcon = $chevronIcon ?? fn (ToolCallMessage $invocation) => $invocation->call?->arguments['chevronIcon'] ?? 'heroicon-o-chevron-down';
+        $this->color = $color ?? fn (ToolCallMessage $invocation) => $invocation->call?->arguments['color'] ?? 'gray';
+        $this->columns = $columns ?? fn (ToolCallMessage $invocation) => $invocation->call?->arguments['columns'] ?? [];
+        $this->rows = $rows ?? fn (ToolCallMessage $invocation) => $invocation->call?->arguments['rows'] ?? [];
 
         parent::__construct($this->view);
     }
 
-    protected function prepare(InvokableFunction $tool, FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output): View
+    protected function prepare(InvokableTool $tool, ToolCallMessage $invocation, ?ToolResultMessage $output): View
     {
         $app = app();
         $make = fn (Closure $fn) => $app->call($fn, ['tool' => $tool, 'invocation' => $invocation, 'output' => $output]);

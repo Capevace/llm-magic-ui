@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\URL;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Mateffy\Magic\Models\Message\Message;
-use Mateffy\Magic\Models\MessageCollection;
+use Mateffy\Magic\Chat\MessageCollection;
+use Mateffy\Magic\Chat\Messages\Message;
 
 class StreamableMessage extends Component
 {

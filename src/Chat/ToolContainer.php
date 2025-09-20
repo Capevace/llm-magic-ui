@@ -3,11 +3,11 @@
 namespace Mateffy\Magic\Chat;
 
 use Mateffy\Magic\Chat\Widgets\Basic\ToolWidget;
-use Mateffy\Magic\Tools\InvokableFunction;
+use Mateffy\Magic\Tools\InvokableTool;
 
 interface ToolContainer
 {
     public function getName(): string;
-    public function getInvokableFunction(): InvokableFunction;
+    public function getInvokableTool(): InvokableTool;
     public function getToolWidget(): ToolWidget;
 }

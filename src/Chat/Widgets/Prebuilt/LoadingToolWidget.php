@@ -5,9 +5,9 @@ namespace Mateffy\Magic\Chat\Widgets\Prebuilt;
 use Closure;
 use Illuminate\View\View;
 use Mateffy\Magic\Chat\Widgets\Basic\ViewToolWidget;
-use Mateffy\Magic\Tools\InvokableFunction;
-use Mateffy\Magic\Models\Message\FunctionInvocationMessage;
-use Mateffy\Magic\Models\Message\FunctionOutputMessage;
+use Mateffy\Magic\Tools\InvokableTool;
+use Mateffy\Magic\Chat\Messages\ToolCallMessage;
+use Mateffy\Magic\Chat\Messages\ToolResultMessage;
 
 class LoadingToolWidget extends ViewToolWidget
 {
@@ -34,7 +34,7 @@ class LoadingToolWidget extends ViewToolWidget
         array $with = []
     )
     {
-        $this->loading = $loading ?? fn (FunctionInvocationMessage $invocation) => "Running `" . str($invocation->call->name)->snake()->replace('_', ' ')->title() . '`...';
+        $this->loading = $loading ?? fn (ToolCallMessage $invocation) => "Running `" . str($invocation->call->name)->snake()->replace('_', ' ')->title() . '`...';
         $this->done = $done ?? fn () => 'Done';
         $this->loadingIcon = $loadingIcon ?? fn () => 'filament::loading-indicator';
         $this->loadingIconColor = $loadingIconColor ?? fn () => 'gray';
@@ -45,7 +45,7 @@ class LoadingToolWidget extends ViewToolWidget
         parent::__construct($this->view, $with);
     }
 
-    protected function prepare(InvokableFunction $tool, FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output): View
+    protected function prepare(InvokableTool $tool, ToolCallMessage $invocation, ?ToolResultMessage $output): View
     {
         $fn = $output === null
             ? $this->loading

@@ -2,8 +2,8 @@
 
 namespace Mateffy\Magic\Chat;
 
+use Mateffy\Magic\Chat\Messages\Message;
 use Mateffy\Magic\Chat\Widgets\Basic\ToolWidget;
-use Mateffy\Magic\Models\Message\Message;
 
 interface HasChat
 {

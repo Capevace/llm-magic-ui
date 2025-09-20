@@ -5,9 +5,9 @@ namespace Mateffy\Magic\Chat\Widgets\Prebuilt;
 use Closure;
 use Illuminate\Support\Arr;
 use Illuminate\View\View;
-use Mateffy\Magic\Tools\InvokableFunction;
-use Mateffy\Magic\Models\Message\FunctionInvocationMessage;
-use Mateffy\Magic\Models\Message\FunctionOutputMessage;
+use Mateffy\Magic\Tools\InvokableTool;
+use Mateffy\Magic\Chat\Messages\ToolCallMessage;
+use Mateffy\Magic\Chat\Messages\ToolResultMessage;
 
 class VideoToolWidget extends ViewToolWidget
 {
@@ -21,12 +21,12 @@ class VideoToolWidget extends ViewToolWidget
         protected bool $useOutput = false,
     )
     {
-        $this->url = $url ?? fn (FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output) => Arr::get($useOutput ? $output?->output : $invocation->call?->arguments ?? [], 'url');
+        $this->url = $url ?? fn (ToolCallMessage $invocation, ?ToolResultMessage $output) => Arr::get($useOutput ? $output?->output : $invocation->call?->arguments ?? [], 'url');
 
         parent::__construct($this->view, $with);
     }
 
-    public function prepare(InvokableFunction $tool, FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output = null): View
+    public function prepare(InvokableTool $tool, ToolCallMessage $invocation, ?ToolResultMessage $output = null): View
     {
         if ($this->useOutput && !$output) {
             return ToolWidget::loading(loading: 'Loading...')->prepare($tool, $invocation, $output);

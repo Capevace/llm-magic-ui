@@ -7,9 +7,9 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Js;
 use Illuminate\View\View;
 use Mateffy\Magic\Chat\Widgets\Basic\ViewToolWidget;
-use Mateffy\Magic\Tools\InvokableFunction;
-use Mateffy\Magic\Models\Message\FunctionInvocationMessage;
-use Mateffy\Magic\Models\Message\FunctionOutputMessage;
+use Mateffy\Magic\Tools\InvokableTool;
+use Mateffy\Magic\Chat\Messages\ToolCallMessage;
+use Mateffy\Magic\Chat\Messages\ToolResultMessage;
 
 class MapToolWidget extends ViewToolWidget
 {
@@ -41,7 +41,7 @@ class MapToolWidget extends ViewToolWidget
     )
     {
         $get = fn (string $key, mixed $default) =>
-            fn (FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output) =>
+            fn (ToolCallMessage $invocation, ?ToolResultMessage $output) =>
                 Arr::get($this->useOutput ? $output?->output : $invocation->call?->arguments ?? [], $key, $default);
 
         $this->label = $label ?? $get('label', __('Map'));
@@ -58,7 +58,7 @@ class MapToolWidget extends ViewToolWidget
         parent::__construct($this->view);
     }
 
-    protected function prepare(InvokableFunction $tool, FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output): View
+    protected function prepare(InvokableTool $tool, ToolCallMessage $invocation, ?ToolResultMessage $output): View
     {
         $app = app();
         $make = fn (Closure $fn) => $app->call($fn, ['tool' => $tool, 'invocation' => $invocation, 'output' => $output]);
@@ -76,7 +76,7 @@ class MapToolWidget extends ViewToolWidget
             ->with('js', $make($this->js));
     }
 
-    public function render(InvokableFunction $tool, FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output = null): string
+    public function render(InvokableTool $tool, ToolCallMessage $invocation, ?ToolResultMessage $output = null): string
     {
         if ($output) {
             return parent::render($tool, $invocation, $output);

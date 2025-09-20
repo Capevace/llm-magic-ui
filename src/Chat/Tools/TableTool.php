@@ -3,7 +3,10 @@
 namespace Mateffy\Magic\Chat\Tools;
 
 use Mateffy\Magic\Chat\Tool;
-use Mateffy\Magic\Tools\InvokableFunction;
+use Mateffy\Magic\Chat\Widgets\Basic\ToolWidget;
+use Mateffy\Magic\Chat\Widgets\Prebuilt\MapToolWidget;
+use Mateffy\Magic\Tools\InvokableTool;
+use Mateffy\Magic\Tools\InvokableTool;
 
 //protected static function getToolWidgets(): array
 //    {
@@ -12,8 +15,8 @@ use Mateffy\Magic\Tools\InvokableFunction;
 //            'sendMail' => ToolWidget::livewire(SendMail::class),
 //            'createEstate' => ToolWidget::confirmation(text: 'Are you sure you want to create an estate?'),
 //            'queryAvailableRentables' => ToolWidget::map(
-//                center: fn (?FunctionOutputMessage $output) => $output?->output['center'] ?? [52.5167, 13.3833],
-//                markers: fn (?FunctionOutputMessage $output) => collect($output?->output['rentables'] ?? [])
+//                center: fn (?ToolResultMessage $output) => $output?->output['center'] ?? [52.5167, 13.3833],
+//                markers: fn (?ToolResultMessage $output) => collect($output?->output['rentables'] ?? [])
 //                    ->map(fn (array $rentable) => [
 //                        'coordinates' => $rentable['coordinates'] ?? [52.5167, 13.3833],
 //                        'label' => $rentable['name'],
@@ -70,7 +73,7 @@ use Mateffy\Magic\Tools\InvokableFunction;
 //                ])
 //                ->ui(Magic\Chat\LivewireToolWidget::make(
 //                    name: 'send-mail',
-//                    props: fn (FunctionOutputMessage $output) => [
+//                    props: fn (ToolResultMessage $output) => [
 //                        'to' => $output->output['to'] ?? null,
 //                        'subject' => $output->output['subject'] ?? null,
 //                        'body' => $output->output['body'] ?? null,
@@ -340,7 +343,7 @@ use Mateffy\Magic\Tools\InvokableFunction;
 
 class TableTool extends Tool
 {
-    public function getInvokableFunction(): InvokableFunction
+    public function getInvokableTool(): InvokableTool
     {
 
     }

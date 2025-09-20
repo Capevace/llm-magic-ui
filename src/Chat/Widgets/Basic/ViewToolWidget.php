@@ -3,10 +3,10 @@
 namespace Mateffy\Magic\Chat\Widgets\Basic;
 
 use Illuminate\View\View;
+use Mateffy\Magic\Chat\Messages\ToolCallMessage;
+use Mateffy\Magic\Chat\Messages\ToolResultMessage;
 use Mateffy\Magic\Chat\Widgets\Basic\ToolWidget;
-use Mateffy\Magic\Tools\InvokableFunction;
-use Mateffy\Magic\Models\Message\FunctionInvocationMessage;
-use Mateffy\Magic\Models\Message\FunctionOutputMessage;
+use Mateffy\Magic\Tools\InvokableTool;
 use Throwable;
 
 class ViewToolWidget extends ToolWidget
@@ -16,7 +16,7 @@ class ViewToolWidget extends ToolWidget
         public array $with = [],
     ) {}
 
-    protected function prepare(InvokableFunction $tool, FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output): View
+    protected function prepare(InvokableTool $tool, ToolCallMessage $invocation, ?ToolResultMessage $output): View
     {
         return view($this->getView(), $this->with)
             ->with('tool', $tool)
@@ -32,7 +32,7 @@ class ViewToolWidget extends ToolWidget
     /**
      * @throws Throwable
      */
-    public function render(InvokableFunction $tool, FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output = null): string
+    public function render(InvokableTool $tool, ToolCallMessage $invocation, ?ToolResultMessage $output = null): string
     {
         return $this->prepare($tool, $invocation, $output)->render() ?? '';
     }

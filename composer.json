@@ -29,10 +29,11 @@
     "require": {
         "illuminate/collections": "*",
         "livewire/livewire": "^3.5",
-        "mateffy/llm-magic": "dev-main"
+        "mateffy/llm-magic": "*"
     },
+    "minimum-stability": "dev",
     "prefer-stable": true,
-    "__repositories": [
+    "_repositories": [
         {
             "type": "path",
             "url": "../llm-magic"

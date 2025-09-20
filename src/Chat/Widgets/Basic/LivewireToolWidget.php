@@ -5,9 +5,9 @@ namespace Mateffy\Magic\Chat\Widgets\Basic;
 use Closure;
 use Illuminate\Support\Facades\Blade;
 use Mateffy\Magic\Chat\Widgets\Basic\ToolWidget;
-use Mateffy\Magic\Tools\InvokableFunction;
-use Mateffy\Magic\Models\Message\FunctionInvocationMessage;
-use Mateffy\Magic\Models\Message\FunctionOutputMessage;
+use Mateffy\Magic\Tools\InvokableTool;
+use Mateffy\Magic\Chat\Messages\ToolCallMessage;
+use Mateffy\Magic\Chat\Messages\ToolResultMessage;
 
 
 class LivewireToolWidget extends ToolWidget
@@ -17,20 +17,24 @@ class LivewireToolWidget extends ToolWidget
         public Closure $props
     ) {}
 
-    public function render(InvokableFunction $tool, FunctionInvocationMessage $invocation, ?FunctionOutputMessage $output = null): string
+    public function render(InvokableTool $tool, ToolCallMessage $invocation, ?ToolResultMessage $output = null): string
     {;
         return Blade::render(<<<'BLADE'
             @livewire($name, $props)
         BLADE, [
             'name' => app()->call($this->name, [
                 'tool' => $tool,
+				'call' => $invocation->call,
                 'invocation' => $invocation,
                 'output' => $output,
+				'data' => $output?->data() ?? $invocation->data(),
             ]),
             'props' => app()->call($this->props, [
                 'tool' => $tool,
+				'call' => $invocation->call,
                 'invocation' => $invocation,
                 'output' => $output,
+				'data' => $output?->data() ?? $invocation->data(),
             ]),
         ]);
     }
